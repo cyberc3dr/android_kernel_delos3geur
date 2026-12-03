@@ -1,0 +1,42 @@
+name: Build Kernel for delos
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ cm-14.1 ]
+
+jobs:
+  build:
+    name: Build for ${{ matrix.device }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - device: delos
+            defconfig: delos_defconfig
+
+    steps:
+    - name: Checkout kernel source
+      uses: actions/checkout@v6
+
+    - name: Checkout zipper (AnyKernel3)
+      uses: actions/checkout@v6
+      with:
+        repository: cyberc3dr/AnyKernel3
+        path: zipper
+
+    - name: Build Android Kernel for ${{ matrix.device }}
+      uses: cyberc3dr/android-kernel-actions@delos
+      id: build
+      env:
+        NAME: ${{ matrix.device }}-kernel
+      with:
+        arch: arm
+        defconfig: ${{ matrix.defconfig }}
+        image: zImage
+
+    - name: Upload build artifact
+      uses: actions/upload-artifact@v6
+      with:
+        name: ${{ matrix.device }}
+        path: zipper/*.zip
